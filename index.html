@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FaceAI · Registro Inteligente de Visitantes</title>
+    <link rel="stylesheet" href="web/styles.css" />
+    <!-- Librería de análisis facial en el navegador (TensorFlow.js / face-api) -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"
+    ></script>
+    <script defer src="web/visitor-registry.js"></script>
+    <script defer src="web/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>FaceAI · Registro Inteligente de Visitantes</h1>
+        <p>Versión web desplegable en Vercel (análisis facial en tiempo real en el navegador)</p>
+      </div>
+      <div class="badges">
+        <span class="badge badge-privacy">Privacidad: 0 imágenes guardadas</span>
+        <span id="statusBadge" class="badge badge-status">Inicializando...</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Columna izquierda: cámara y controles -->
+      <section class="card">
+        <div class="stage-wrap">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div id="placeholder" class="placeholder">
+            <strong>Cámara inactiva</strong>
+            <p>
+              Presiona <em>Iniciar cámara</em> para comenzar la detección facial y el registro de
+              visitantes.
+            </p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="btnStart" class="btn-primary" disabled>Iniciar cámara</button>
+          <button id="btnStop" class="btn-danger" disabled>Detener y exportar CSV</button>
+          <button id="btnExport" class="btn-accent" disabled>Exportar CSV</button>
+          <button id="btnReset">Reiniciar sesión</button>
+
+          <label class="threshold-control" for="thresholdInput">
+            <span>Umbral confianza:</span>
+            <input id="thresholdInput" type="range" min="50" max="95" step="5" value="75" />
+            <strong id="thresholdLabel">75%</strong>
+          </label>
+        </div>
+
+        <div class="note-box">
+          <strong>Nota técnica:</strong> Todo el procesamiento ocurre localmente en tu navegador
+          (sin enviar video a servidores externos). La versión de escritorio en Python con
+          <code>DeepFace</code> + <code>OpenCV</code> sigue disponible intacta en
+          <code>main.py</code> y <code>modules/visitor_registry.py</code>.
+        </div>
+      </section>
+
+      <!-- Columna derecha: panel del Registro Inteligente de Visitantes -->
+      <aside class="card">
+        <div class="panel-header">
+          <h2>Registro de visitantes</h2>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">En pantalla</div>
+            <div id="kpiLive" class="kpi-value live">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Acumulado sesión</div>
+            <div id="kpiTotal" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-pill stat-female">
+            <span>Femenina (A)</span>
+            <strong id="statFemale">0</strong>
+          </div>
+          <div class="stat-pill stat-male">
+            <span>Masculina (B)</span>
+            <strong id="statMale">0</strong>
+          </div>
+          <div class="stat-pill stat-unknown">
+            <span>Indeterminado</span>
+            <strong id="statUnknown">0</strong>
+          </div>
+        </div>
+
+        <div id="alertBanner" class="alert-banner">
+          Esperando nuevo visitante con confianza suficiente...
+        </div>
+
+        <div class="section-title">Rostros en cámara</div>
+        <div id="facesList" class="faces-list">
+          <div class="empty-msg">Sin rostros detectados en pantalla</div>
+        </div>
+
+        <div class="section-title">Historial de la sesión (CSV)</div>
+        <div class="history-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Hora</th>
+                <th>Estimación</th>
+                <th>Conf.</th>
+                <th>Duración</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="5" style="color: #94a3b8; text-align: center">
+                  Sin registros todavía
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

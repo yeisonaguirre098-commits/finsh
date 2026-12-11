@@ -1,0 +1,9 @@
+# Ignorar archivos de escritorio/Python al desplegar en Vercel
+requirements.txt
+main.py
+modules/
+venv/
+__pycache__/
+registros/
+*.py
+*.pyc
